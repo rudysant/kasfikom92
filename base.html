@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Keuangan Organisasi (Level 1)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --accent: #0d9488;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 1.5rem; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .btn-admin {
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 24px 0 12px;
+      color: var(--primary);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card-label { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .card-value { font-size: 1.4rem; font-weight: 700; }
+    .card-value.saldo { color: var(--accent); }
+    .card-value.pinjam { color: var(--warn); }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Dashboard Keuangan Organisasi</h1>
+        <p>Ringkasan kas dan pinjaman aktif (Django Level 1)</p>
+      </div>
+      <a class="btn-admin" href="/admin/">Kelola Data di Admin</a>
+    </header>
+
+    <h2 class="section-title">Section 1: Status Terkini</h2>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Saldo Sekarang</div>
+        <div class="card-value saldo">Rp {{ saldo_sekarang|floatformat:0 }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Sedang Dipinjam</div>
+        <div class="card-value pinjam">Rp {{ sedang_dipinjam|floatformat:0 }}</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Peminjam</th>
+            <th>Keperluan</th>
+            <th>Tanggal Pinjam</th>
+            <th>Jumlah Pinjaman</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in daftar_peminjam %}
+          <tr>
+            <td>{{ item.nama_peminjam }}</td>
+            <td>{{ item.keperluan }}</td>
+            <td>{{ item.tanggal_pinjam|date:"d M Y" }}</td>
+            <td>Rp {{ item.jumlah_pinjaman|floatformat:0 }}</td>
+            <td><span class="badge">{{ item.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="empty">Tidak ada pinjaman aktif saat ini.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Section 2: Ringkasan Keseluruhan</h2>
+    <div class="grid-5">
+      <div class="card">
+        <div class="card-label">Total Uang Dikelola</div>
+        <div class="card-value">Rp {{ total_uang_dikelola|floatformat:0 }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Pemasukan</div>
+        <div class="card-value">Rp {{ total_pemasukan|floatformat:0 }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Pengeluaran</div>
+        <div class="card-value">Rp {{ total_pengeluaran|floatformat:0 }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Peminjaman</div>
+        <div class="card-value">Rp {{ total_peminjaman|floatformat:0 }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Peminjam</div>
+        <div class="card-value">{{ total_peminjam }}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
